@@ -1,17 +1,23 @@
 # Everyday Tools
 
-Static, self-contained tools with a shared site theme.
+A collection of simple browser-based tools with a shared light and dark theme.
 
-## Shared assets
+## Tools
 
-- `assets/styles.css` contains the shared layout, colors, and theme tokens.
-- `assets/theme.js` handles the persisted light/dark theme toggle.
-- Each page can load its own stylesheet and script for tool-specific UI and behavior.
+- **Special Days** — Track team birthdays and work anniversaries.
+- **BracketFlow** — Create and manage tournament brackets.
 
-## Adding a tool
+## Project structure
 
-1. Create a folder for the tool with an `index.html`, plus tool-specific CSS/JS only when needed.
-2. Load `../assets/styles.css` and `../assets/theme.js` from the tool page.
-3. Add a catalog card linking to the new folder in the root `index.html`.
+- `index.html` — Tools home page and catalog.
+- `assets/` — Shared styles, theme behavior, and site assets.
+- `special-days/` and `bracket-flow/` — Individual tools and their page-specific files.
 
-The root catalog is static HTML, so new tool links are added there explicitly.
+## Add a tool
+
+1. Create a folder with the tool's `index.html` and any page-specific files.
+2. Reuse `assets/styles.css` and `assets/theme.js` where appropriate.
+3. Add a link card to the root `index.html`.
+
+## Deployment
+
