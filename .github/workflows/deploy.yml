@@ -74,17 +74,44 @@ jobs:
           for placeholder, value in values.items():
               config = config.replace(placeholder, value)
           config_file.write_text(config)
+
+          versioned_file = config_file.with_name(
+              f"firebase-config-{os.environ['GITHUB_RUN_ID']}.js"
+          )
+          versioned_file.write_text(config)
+
+          page_file = Path("bracket-flow/index.html")
+          html = page_file.read_text()
+          original_script = '<script src="firebase-config.js"></script>'
+          versioned_script = f'<script src="{versioned_file.name}"></script>'
+          if html.count(original_script) != 1:
+              raise SystemExit("Expected one Firebase config script reference in bracket-flow/index.html")
+          page_file.write_text(html.replace(original_script, versioned_script))
           PY
 
       - name: Verify Firebase config injection
         run: |
-          config_file="bracket-flow/firebase-config.js"
-          if grep -q "__FIREBASE_" "$config_file"; then
-            echo "ERROR: Uninjected Firebase placeholders remain:"
-            grep "__FIREBASE_" "$config_file"
-            exit 1
-          fi
-          echo "OK: All Firebase values injected successfully."
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          config_file = Path("bracket-flow/firebase-config.js")
+          versioned_file = config_file.with_name(
+              f"firebase-config-{os.environ['GITHUB_RUN_ID']}.js"
+          )
+          page_file = Path("bracket-flow/index.html")
+          html = page_file.read_text()
+
+          for config in (config_file, versioned_file):
+              if not config.is_file() or re.search(r"__FIREBASE_[A-Z_]+__", config.read_text()):
+                  raise SystemExit(f"Firebase config is missing or still has placeholders: {config}")
+          if versioned_file.read_text() != config_file.read_text():
+              raise SystemExit("Versioned Firebase config does not match the injected config")
+          if f'<script src="{versioned_file.name}"></script>' not in html:
+              raise SystemExit("BracketFlow does not reference the versioned Firebase config")
+          print("OK: Firebase config is injected and the page references its versioned file.")
+          PY
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
