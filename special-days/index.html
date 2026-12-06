@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Team Special Days — Birthdays & Anniversaries</title>
+
+<link rel="stylesheet" href="../assets/styles.css" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="wrap">
+  <nav class="sitebar" aria-label="Main navigation">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>Everyday Tools</span>
+    </a>
+    <div class="sitebar-actions">
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode">
+        <span aria-hidden="true">◐</span><span class="theme-label">Dark</span>
+      </button>
+    </div>
+  </nav>
+  <header class="page">
+    <div>
+      <h1><span class="emoji">🎉</span> Team Special Days</h1>
+      <p class="sub">Birthdays &amp; work anniversaries — filter, search &amp; track upcoming celebrations.</p>
+    </div>
+    <div class="today-chip">Today is <strong id="todayStr"></strong></div>
+  </header>
+
+  <section class="stats">
+    <div class="stat people"><div class="ic">👥</div><div class="n" id="stTotal">0</div><div class="l">Team members</div></div>
+    <div class="stat cake"><div class="ic">🎂</div><div class="n" id="stBdayMonth">0</div><div class="l">Birthdays this month</div></div>
+    <div class="stat anniv"><div class="ic">🏆</div><div class="n" id="stAnnivMonth">0</div><div class="l">Anniversaries this month</div></div>
+    <div class="stat next"><div class="ic">⏳</div><div class="n" id="stNext">—</div><div class="l">Next up</div></div>
+  </section>
+
+  <section class="controls">
+    <label class="search">
+      <span>🔍</span>
+      <input type="search" id="search" aria-label="Search by name" placeholder="Search by name…" autocomplete="off" />
+    </label>
+
+    <div class="seg" id="typeSeg" role="group" aria-label="Filter by special day">
+      <button type="button" data-type="all" class="active" aria-pressed="true">All</button>
+      <button type="button" data-type="birthday" aria-pressed="false">🎂 Birthdays</button>
+      <button type="button" data-type="anniversary" aria-pressed="false">🏆 Anniversaries</button>
+    </div>
+
+    <select id="rangeSel" aria-label="Filter by date">
+      <option value="all">Any time</option>
+      <option value="today">Today</option>
+      <option value="7">Next 7 days</option>
+      <option value="30">Next 30 days</option>
+      <option value="90">Next 90 days</option>
+      <option value="thismonth">This month</option>
+    </select>
+
+    <select id="sortSel" aria-label="Sort team members">
+      <option value="upcoming">Upcoming first</option>
+      <option value="name">Name (A–Z)</option>
+      <option value="tenure">Longest tenure</option>
+      <option value="newest">Newest joiner</option>
+      <option value="index">Team order</option>
+    </select>
+
+    <div class="spacer"></div>
+
+    <div class="view-toggle" id="viewToggle" role="group" aria-label="Choose layout">
+      <button type="button" data-view="cards" aria-label="Card view" aria-pressed="false" title="Card view">▦</button>
+      <button type="button" data-view="table" aria-label="Table view" aria-pressed="true" title="Table view">☰</button>
+    </div>
+  </section>
+
+  <div class="month-row" id="monthRow" role="group" aria-label="Filter by month"></div>
+
+  <div id="cardsView" class="grid hidden"></div>
+  <div id="tableView" class="table-wrap" role="region" aria-label="Team member table" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="name">Name <span class="arrow"></span></th>
+          <th data-sort="dob">Birthday <span class="arrow"></span></th>
+          <th data-sort="bdaycd">Next Bday <span class="arrow"></span></th>
+          <th data-sort="doj">Joined <span class="arrow"></span></th>
+          <th data-sort="tenure">Tenure <span class="arrow"></span></th>
+          <th data-sort="annivcd">Next Anniv <span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div id="emptyState" class="empty hidden">
+    <div class="big">🔎</div>
+    <div>No team members match your filters.</div>
+  </div>
+
+  <p class="footnote">Showing <span id="countShown">0</span> of <span id="countTotal">0</span> members</p>
+</div>
+
+<script src="../assets/theme.js" defer></script>
+<script src="special-days.js" defer></script>
+</body>
+</html>
