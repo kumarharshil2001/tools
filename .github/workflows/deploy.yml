@@ -57,24 +57,20 @@ jobs:
           FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
           FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
         run: |
+          config_file="bracket-flow/firebase-config.js"
+          sed -i "s|__FIREBASE_API_KEY__|${FIREBASE_API_KEY}|g"                         "$config_file"
+          sed -i "s|__FIREBASE_AUTH_DOMAIN__|${FIREBASE_AUTH_DOMAIN}|g"                 "$config_file"
+          sed -i "s|__FIREBASE_PROJECT_ID__|${FIREBASE_PROJECT_ID}|g"                   "$config_file"
+          sed -i "s|__FIREBASE_STORAGE_BUCKET__|${FIREBASE_STORAGE_BUCKET}|g"           "$config_file"
+          sed -i "s|__FIREBASE_MESSAGING_SENDER_ID__|${FIREBASE_MESSAGING_SENDER_ID}|g" "$config_file"
+          sed -i "s|__FIREBASE_APP_ID__|${FIREBASE_APP_ID}|g"                           "$config_file"
+
           python3 - <<'PY'
           import os
           from pathlib import Path
 
           config_file = Path("bracket-flow/firebase-config.js")
           config = config_file.read_text()
-          values = {
-              "__FIREBASE_API_KEY__": os.environ["FIREBASE_API_KEY"],
-              "__FIREBASE_AUTH_DOMAIN__": os.environ["FIREBASE_AUTH_DOMAIN"],
-              "__FIREBASE_PROJECT_ID__": os.environ["FIREBASE_PROJECT_ID"],
-              "__FIREBASE_STORAGE_BUCKET__": os.environ["FIREBASE_STORAGE_BUCKET"],
-              "__FIREBASE_MESSAGING_SENDER_ID__": os.environ["FIREBASE_MESSAGING_SENDER_ID"],
-              "__FIREBASE_APP_ID__": os.environ["FIREBASE_APP_ID"],
-          }
-          for placeholder, value in values.items():
-              config = config.replace(placeholder, value)
-          config_file.write_text(config)
-
           versioned_file = config_file.with_name(
               f"firebase-config-{os.environ['GITHUB_RUN_ID']}.js"
           )
@@ -90,6 +86,13 @@ jobs:
           PY
 
       - name: Verify Firebase config injection
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
         run: |
           python3 - <<'PY'
           import os
@@ -103,9 +106,22 @@ jobs:
           page_file = Path("bracket-flow/index.html")
           html = page_file.read_text()
 
+          values = (
+              os.environ["FIREBASE_API_KEY"],
+              os.environ["FIREBASE_AUTH_DOMAIN"],
+              os.environ["FIREBASE_PROJECT_ID"],
+              os.environ["FIREBASE_STORAGE_BUCKET"],
+              os.environ["FIREBASE_MESSAGING_SENDER_ID"],
+              os.environ["FIREBASE_APP_ID"],
+          )
           for config in (config_file, versioned_file):
-              if not config.is_file() or re.search(r"__FIREBASE_[A-Z_]+__", config.read_text()):
+              if not config.is_file():
+                  raise SystemExit(f"Firebase config is missing: {config}")
+              content = config.read_text()
+              if re.search(r"__FIREBASE_[A-Z_]+__", content):
                   raise SystemExit(f"Firebase config is missing or still has placeholders: {config}")
+              if not all(value in content for value in values):
+                  raise SystemExit(f"Firebase config does not contain every injected value: {config}")
           if versioned_file.read_text() != config_file.read_text():
               raise SystemExit("Versioned Firebase config does not match the injected config")
           if f'<script src="{versioned_file.name}"></script>' not in html:
