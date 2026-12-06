@@ -18,3 +18,4 @@ A collection of simple browser-based tools with a shared light and dark theme.
 1. Create a folder with the tool's `index.html` and any page-specific files.
 2. Reuse `assets/styles.css` and `assets/theme.js` where appropriate.
 3. Add a link card to the root `index.html`.
+ 
